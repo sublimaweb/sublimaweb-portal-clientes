@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sublimaweb | Base de planes</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Sublimaweb</p>
+        <h1>Base inicial de planes</h1>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" class="button ghost" type="button" aria-label="Cambiar tema">🌙</button>
+        <a href="dashboard.html" class="button ghost">Dashboard</a>
+        <button id="exportTxtBtn" class="button ghost" type="button">Descargar TXT</button>
+        <button id="exportBtn" class="button secondary" type="button">Exportar JSON</button>
+        <button id="clearBtn" class="button ghost" type="button">Limpiar captura</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar" aria-label="Planes disponibles">
+        <label class="search-label" for="searchInput">Buscar plan o requerimiento</label>
+        <input id="searchInput" class="search" type="search" placeholder="Ej. ecommerce, WhatsApp, ERP">
+        <div id="planList" class="plan-list"></div>
+      </aside>
+
+      <section class="content" aria-live="polite">
+        <div id="planDetail"></div>
+      </section>
+    </main>
+
+    <!-- Supabase JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <template id="questionTemplate">
+      <article class="question-group">
+        <div class="question-head">
+          <h3></h3>
+          <button class="hint-button" type="button" aria-label="Ver nota interna">i</button>
+          <div class="hint-panel" role="tooltip"></div>
+        </div>
+        <div class="question-list"></div>
+      </article>
+    </template>
+
+    <script src="plans.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
