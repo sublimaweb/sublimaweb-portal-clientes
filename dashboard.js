@@ -85,10 +85,17 @@ function renderData(items) {
                     <p class="question-description" style="font-size: 13px;">📅 ${fecha}</p>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <select class="text-input" style="width: auto; min-width: 140px; padding: 0 10px; min-height: 36px; font-size: 13px;" onchange="updateStatus('${item.id}', this.value)">
+                        <option value="Pendiente" ${item.estado === 'Pendiente' || !item.estado ? 'selected' : ''}>⏳ Pendiente</option>
+                        <option value="Completada" ${item.estado === 'Completada' ? 'selected' : ''}>✅ Completada</option>
+                        <option value="Archivada" ${item.estado === 'Archivada' ? 'selected' : ''}>🗄️ Archivada</option>
+                        <option value="Cancelada" ${item.estado === 'Cancelada' ? 'selected' : ''}>❌ Cancelada</option>
+                    </select>
                     ${item.archivo_adjunto_url 
                         ? `<a href="${item.archivo_adjunto_url}" target="_blank" class="button ghost" style="font-size: 13px; min-height: 36px; padding: 0 14px;">📎 Ver Archivo Adjunto</a>` 
                         : ''}
                     <button class="button" style="font-size: 13px; min-height: 36px; padding: 0 14px;" onclick="toggleDetails('${item.id}')">Ver Respuestas</button>
+                    <button class="button ghost" style="font-size: 13px; min-height: 36px; padding: 0 14px; color: var(--danger); border-color: var(--danger);" onclick="deleteRequest('${item.id}')">🗑️ Borrar</button>
                 </div>
             </div>
 
@@ -117,6 +124,45 @@ window.toggleDetails = (id) => {
     } else {
         el.style.display = 'none';
     }
+};
+
+window.updateStatus = async (id, newStatus) => {
+    const { error } = await supabaseClient
+        .from('capturas_planes')
+        .update({ estado: newStatus })
+        .eq('id', id);
+
+    if (error) {
+        alert('Error al actualizar el estado: ' + error.message);
+        return;
+    }
+    
+    // Actualizamos localmente y volvemos a renderizar
+    const item = allData.find(i => i.id === id);
+    if (item) item.estado = newStatus;
+    
+    // Disparar la búsqueda nuevamente para reflejar el estado actual del filtro si lo hubiera
+    document.getElementById('searchDash').dispatchEvent(new Event('input'));
+};
+
+window.deleteRequest = async (id) => {
+    if (!confirm('¿Estás seguro de que deseas borrar esta solicitud de forma permanente?')) return;
+
+    const { error } = await supabaseClient
+        .from('capturas_planes')
+        .delete()
+        .eq('id', id);
+
+    if (error) {
+        alert('Error al borrar la solicitud: ' + error.message);
+        return;
+    }
+
+    // Actualizamos localmente eliminando el item
+    allData = allData.filter(i => i.id !== id);
+    
+    // Disparar la búsqueda nuevamente
+    document.getElementById('searchDash').dispatchEvent(new Event('input'));
 };
 
 // Buscador
